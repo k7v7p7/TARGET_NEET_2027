@@ -589,14 +589,29 @@
       padding: 16px;
       border: 1px solid var(--line);
       background: var(--bg);
-      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: auto;
     }
-    .q-visual svg, .q-visual img { max-width: 100%; height: auto; }
+    .q-visual svg, .q-visual img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .review-card .q-visual {
+      margin: 14px 0;
+      padding: 14px;
+    }
 
     .q-block {
       border: 1px solid var(--line);
       background: var(--bg);
       margin-bottom: 22px;
+    }
+    .review-card .q-block,
+    .review-card .match-table {
+      margin-bottom: 14px;
     }
     .q-block-row {
       padding: 13px 16px;
@@ -1069,7 +1084,7 @@
       </div>
 
       <div class="empty-notice hidden" id="empty-bank-notice">
-        <span>No chapter files loaded. Upload <strong>data/manifest.js</strong> and <strong>data/bio-01.js</strong> to your repository.</span>
+        <span>No chapter files loaded. Upload <strong>data/manifest.js</strong> and chapter files to your repository.</span>
       </div>
     </section>
 
@@ -1104,7 +1119,7 @@
               <div class="q-tags" id="q-tags"></div>
               <div class="q-actions">
                 <button class="btn-ghost" id="flag-btn">Mark (M)</button>
-                <button class="btn-ghost" id="bookmark-btn">Bookmark (B)</button>
+                <button class="btn-ghost" id="bookmark-btn">Save (S)</button>
               </div>
             </div>
 
@@ -1113,7 +1128,7 @@
             <div class="q-foot">
               <div style="display:flex; gap:8px;">
                 <button class="btn-ghost" id="prev-btn">← Prev</button>
-                <button class="btn-ghost hidden" id="clear-btn">Clear (C)</button>
+                <button class="btn-ghost hidden" id="clear-btn">Clear (X)</button>
               </div>
               <button class="btn-primary" id="next-btn">
                 <span id="next-btn-label">Next</span>
@@ -1126,8 +1141,8 @@
             <span>A–D / 1–4 : SELECT</span>
             <span>← / → : NAVIGATE</span>
             <span>M : MARK</span>
-            <span>B : BOOKMARK</span>
-            <span>C : CLEAR</span>
+            <span>S : SAVE</span>
+            <span>X : CLEAR</span>
           </div>
         </div>
 
@@ -1260,6 +1275,42 @@
       function saveUserSets() {
         Store.set("neet_index_bookmarks", [...state.bookmarks]);
         Store.set("neet_index_mistakes", [...state.mistakes]);
+      }
+
+      // Shared renderer for SVG diagrams, images, Statement I/II, Assertion-Reason, and Match tables
+      function renderSpecialContent(q) {
+        let html = "";
+        if (q.svg) {
+          html += `<div class="q-visual">${q.svg}</div>`;
+        } else if (q.image) {
+          html += `<div class="q-visual"><img src="${esc(q.image)}" alt="Question diagram" /></div>`;
+        }
+
+        if (q.format === "statement" && Array.isArray(q.statements)) {
+          html += `<div class="q-block">${q.statements.map((st, idx) => `
+            <div class="q-block-row"><span class="q-block-key">0${idx + 1}</span>${esc(st)}</div>
+          `).join("")}</div>`;
+        } else if (q.format === "ar") {
+          html += `
+            <div class="q-block">
+              <div class="q-block-row"><span class="q-block-key">Assertion (A)</span>${esc(q.assertion)}</div>
+              <div class="q-block-row"><span class="q-block-key">Reason (R)</span>${esc(q.reason)}</div>
+            </div>
+          `;
+        } else if (q.format === "match" && q.match) {
+          const rows = Math.max(q.match.col1.length, q.match.col2.length);
+          let bodyRows = "";
+          for (let r = 0; r < rows; r++) {
+            bodyRows += `<tr><td>${esc(q.match.col1[r] || "")}</td><td>${esc(q.match.col2[r] || "")}</td></tr>`;
+          }
+          html += `
+            <table class="match-table">
+              <thead><tr><th>${esc(q.match.col1Header || "List I")}</th><th>${esc(q.match.col2Header || "List II")}</th></tr></thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          `;
+        }
+        return html;
       }
 
       // =========================================================================
@@ -1705,40 +1756,9 @@
         flagBtn.classList.toggle("active-flag", s.marked.has(s.index));
         flagBtn.textContent = s.marked.has(s.index) ? "Marked (M)" : "Mark (M)";
         bmBtn.classList.toggle("active-bm", state.bookmarks.has(q.id));
-        bmBtn.textContent = state.bookmarks.has(q.id) ? "Bookmarked (B)" : "Bookmark (B)";
+        bmBtn.textContent = state.bookmarks.has(q.id) ? "Saved (S)" : "Save (S)";
 
-        // Format-specific blocks
-        let specialHTML = "";
-        if (q.svg) {
-          specialHTML += `<div class="q-visual">${q.svg}</div>`;
-        } else if (q.image) {
-          specialHTML += `<div class="q-visual"><img src="${esc(q.image)}" alt="Question diagram" /></div>`;
-        }
-
-        if (q.format === "statement" && Array.isArray(q.statements)) {
-          specialHTML += `<div class="q-block">${q.statements.map((st, idx) => `
-            <div class="q-block-row"><span class="q-block-key">0${idx + 1}</span>${esc(st)}</div>
-          `).join("")}</div>`;
-        } else if (q.format === "ar") {
-          specialHTML += `
-            <div class="q-block">
-              <div class="q-block-row"><span class="q-block-key">Assertion (A)</span>${esc(q.assertion)}</div>
-              <div class="q-block-row"><span class="q-block-key">Reason (R)</span>${esc(q.reason)}</div>
-            </div>
-          `;
-        } else if (q.format === "match" && q.match) {
-          const rows = Math.max(q.match.col1.length, q.match.col2.length);
-          let bodyRows = "";
-          for (let r = 0; r < rows; r++) {
-            bodyRows += `<tr><td>${esc(q.match.col1[r] || "")}</td><td>${esc(q.match.col2[r] || "")}</td></tr>`;
-          }
-          specialHTML += `
-            <table class="match-table">
-              <thead><tr><th>${esc(q.match.col1Header || "List I")}</th><th>${esc(q.match.col2Header || "List II")}</th></tr></thead>
-              <tbody>${bodyRows}</tbody>
-            </table>
-          `;
-        }
+        const specialHTML = renderSpecialContent(q);
 
         // Options
         const keys = ["A", "B", "C", "D"];
@@ -1791,6 +1811,7 @@
         const s = state.session;
         if (!s || s.submitted) return;
         const q = s.questions[s.index];
+        if (optIdx < 0 || optIdx >= q.options.length) return;
 
         if (s.mode === "practice") {
           if (s.answers[s.index] !== null) return;
@@ -1799,7 +1820,6 @@
           else state.mistakes.add(q.id);
           saveUserSets();
         } else {
-          // Exam mode: clicking active option toggles it off
           s.answers[s.index] = s.answers[s.index] === optIdx ? null : optIdx;
         }
         renderQuestion();
@@ -1920,7 +1940,7 @@
         );
       }
 
-      // Keyboard Shortcuts
+      // Keyboard Shortcuts (conflict-free: A-D / 1-4 select, M mark, S save, X clear)
       document.addEventListener("keydown", (e) => {
         if (!$("modal").classList.contains("hidden")) {
           if (e.key === "Escape") closeModal();
@@ -1928,17 +1948,16 @@
         }
         const s = state.session;
         if (!s || s.submitted || $("view-runner").classList.contains("hidden")) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
 
         const k = e.key.toLowerCase();
-        if (k === "a" || k === "1") selectOption(0);
-        else if (k === "b" && e.shiftKey) return;
-        else if (k === "1" || k === "2" || k === "3" || k === "4") selectOption(Number(k) - 1);
-        else if (k === "a") selectOption(0);
-        else if (k === "c" && s.mode === "exam") {
+        const optMap = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+        if (k in optMap) selectOption(optMap[k]);
+        else if (k === "x" && s.mode === "exam") {
           s.answers[s.index] = null; renderQuestion(); renderPalette();
         }
-        else if (k === "b") $("bookmark-btn").click();
+        else if (k === "s") $("bookmark-btn").click();
         else if (k === "m") $("flag-btn").click();
         else if (e.key === "ArrowLeft") $("prev-btn").click();
         else if (e.key === "ArrowRight") $("next-btn").click();
@@ -2069,12 +2088,11 @@
                   <span class="mono-meta" style="color:${statusColor};">${statusLabel}</span>
                 </div>
                 <button class="btn-ghost ${state.bookmarks.has(q.id) ? "active-bm" : ""}" data-rbm="${esc(q.id)}">
-                  ${state.bookmarks.has(q.id) ? "Bookmarked" : "Bookmark"}
+                  ${state.bookmarks.has(q.id) ? "Saved" : "Save"}
                 </button>
               </div>
               <div class="q-stem" style="font-size:15px;margin-bottom:12px;">${esc(q.stem)}</div>
-              ${q.format === "statement" && q.statements ? `<div class="q-block">${q.statements.map((st, idx) => `<div class="q-block-row"><span class="q-block-key">0${idx + 1}</span>${esc(st)}</div>`).join("")}</div>` : ""}
-              ${q.format === "ar" ? `<div class="q-block"><div class="q-block-row"><span class="q-block-key">Assertion (A)</span>${esc(q.assertion)}</div><div class="q-block-row"><span class="q-block-key">Reason (R)</span>${esc(q.reason)}</div></div>` : ""}
+              ${renderSpecialContent(q)}
               <div class="review-opts">
                 ${q.options.map((opt, idx) => {
                   const cls = idx === q.answer ? "is-correct" : (idx === ans ? "is-wrong" : "");
