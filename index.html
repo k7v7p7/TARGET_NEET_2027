@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEET / INDEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --subtle: #EFECE6;
+      --ink: #111111;
+      --ink-2: #57554E;
+      --muted: #8C8980;
+      --line: #DDDAD2;
+      --line-strong: #111111;
+      --accent: #D9381E;
+      --accent-soft: rgba(217, 56, 30, 0.08);
+      --ok: #15803D;
+      --ok-bg: #ECFDF5;
+      --err: #B91C1C;
+      --err-bg: #FEF2F2;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B0B0C;
+      --surface: #121214;
+      --subtle: #1A1A1E;
+      --ink: #F4F3EF;
+      --ink-2: #A6A59E;
+      --muted: #6E6D68;
+      --line: #26262B;
+      --line-strong: #F4F3EF;
+      --accent: #F04A2E;
+      --accent-soft: rgba(240, 74, 46, 0.14);
+      --ok: #4ADE80;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --err: #F87171;
+      --err-bg: rgba(239, 68, 68, 0.12);
+      --warn: #FBBF24;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.28s var(--ease), color 0.28s var(--ease);
+    }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Top razor progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 200;
+      transition: width 0.35s var(--ease), opacity 0.25s ease;
+      opacity: 0;
+    }
+    #progress-bar.active { opacity: 1; }
+
+    /* Desktop custom cursor */
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.2s ease, width 0.2s var(--ease), height 0.2s var(--ease), border-color 0.2s ease;
+    }
+    .cursor-dot {
+      width: 5px; height: 5px;
+      background: var(--accent);
+    }
+    .cursor-ring {
+      width: 26px; height: 26px;
+      border: 1px solid var(--ink);
+      opacity: 0;
+    }
+    .cursor-ring.hover {
+      width: 38px; height: 38px;
+      border-color: var(--accent);
+    }
+    @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+      .cursor-dot, .cursor-ring { display: none !important; }
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 56px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 28px;
+      transition: background-color 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+
+    .brand {
+      justify-self: start;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .brand-slash { color: var(--accent); }
+
+    .nav-tabs {
+      display: flex;
+      height: 56px;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+
+    .nav-tab {
+      position: relative;
+      height: 100%;
+      padding: 0 28px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.22s var(--ease), background-color 0.22s var(--ease);
+    }
+    .nav-tab + .nav-tab { border-left: 1px solid var(--line); }
+    .nav-tab:hover { color: var(--ink); background: var(--subtle); }
+    .nav-tab.active { color: var(--ink); }
+    .nav-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .header-right {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .bank-stat {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+    .theme-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+      background: var(--subtle);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 28px 80px;
+      animation: fadeUp 0.55s var(--ease) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 32px;
+    }
+
+    .view-title {
+      font-family: var(--serif);
+      font-size: clamp(38px, 5vw, 56px);
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+    .view-title em { font-style: italic; color: var(--accent); }
+
+    .mono-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Exposed Hairline Config Grid */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .cell {
+      padding: 22px 24px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+
+    .cell-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cell-num { color: var(--accent); margin-right: 6px; }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-2);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s var(--ease);
+    }
+    .seg-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .seg-count {
+      font-family: var(--mono);
+      font-size: 10px;
+      opacity: 0.65;
+    }
+
+    .swiss-select {
+      width: 100%;
+      padding: 11px 36px 11px 14px;
+      border: 1px solid var(--line);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+                        linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+    .swiss-select:hover, .swiss-select:focus { border-color: var(--line-strong); }
+
+    /* Launch Footer */
+    .launch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 24px;
+      border: 1px solid var(--line);
+      border-top: none;
+      background: var(--surface);
+    }
+
+    .launch-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+    .launch-count strong {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 400;
+      margin-right: 6px;
+      color: var(--ink);
+    }
+    .launch-divider { color: var(--line); }
+
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      padding: 14px 28px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: color 0.3s var(--ease), border-color 0.3s var(--ease), opacity 0.2s ease;
+    }
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: translateY(101%);
+      transition: transform 0.32s var(--ease);
+      z-index: 0;
+    }
+    .btn-primary:hover:not(:disabled)::before { transform: translateY(0); }
+    .btn-primary:hover:not(:disabled) { border-color: var(--accent); color: #FFFFFF; }
+    .btn-primary > * { position: relative; z-index: 1; }
+    .btn-primary .arrow {
+      display: inline-block;
+      transition: transform 0.28s var(--ease);
+    }
+    .btn-primary:hover:not(:disabled) .arrow { transform: translate(3px, -3px); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-ghost {
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      transition: all 0.2s var(--ease);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--line-strong);
+      color: var(--ink);
+      background: var(--subtle);
+    }
+    .btn-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-ghost.active-flag {
+      border-color: var(--warn);
+      color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .btn-ghost.active-bm {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Notice strip if bank empty */
+    .empty-notice {
+      margin-top: 24px;
+      padding: 20px 24px;
+      border: 1px solid var(--line);
+      background: var(--subtle);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* THEORY VIEW */
+    .theory-empty {
+      min-height: 360px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 40px;
+    }
+    .theory-empty-title {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .theory-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      min-height: 520px;
+    }
+    .theory-sidebar {
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+    .theory-item {
+      text-align: left;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.2s ease;
+    }
+    .theory-item:hover { background: var(--subtle); }
+    .theory-item.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+    .theory-content {
+      padding: 36px 42px;
+      line-height: 1.75;
+    }
+    .theory-content h2 {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 400;
+      margin-bottom: 20px;
+    }
+    .theory-content h3 {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 24px 0 10px;
+      color: var(--accent);
+    }
+
+    /* TEST RUNNER VIEW */
+    .session-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+
+    .session-left, .session-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .timer {
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .timer.urgent {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .runner-layout {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .q-stage {
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .q-head {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .q-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+    }
+    .tag-pyq {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+
+    .q-actions { display: flex; gap: 8px; }
+
+    .q-body { padding: 28px 28px 24px; }
+
+    .q-stem {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-line;
+      margin-bottom: 20px;
+    }
+
+    .q-visual {
+      margin: 0 0 22px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      text-align: center;
+    }
+    .q-visual svg, .q-visual img { max-width: 100%; height: auto; }
+
+    .q-block {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      margin-bottom: 22px;
+    }
+    .q-block-row {
+      padding: 13px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .q-block-row + .q-block-row { border-top: 1px solid var(--line); }
+    .q-block-key {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-right: 10px;
+    }
+
+    .match-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 22px;
+      border: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .match-table th, .match-table td {
+      padding: 11px 16px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      width: 50%;
+    }
+    .match-table th {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      align-items: start;
+      gap: 12px;
+      background: var(--surface);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .opt-btn:hover:not(.locked) { background: var(--subtle); }
+    .opt-key {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      width: 26px; height: 26px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .opt-text { padding-top: 2px; font-size: 14.5px; line-height: 1.5; }
+    .opt-status {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding-top: 5px;
+    }
+
+    .opt-btn.selected {
+      background: var(--subtle);
+      border-color: var(--ink);
+      position: relative;
+      z-index: 1;
+    }
+    .opt-btn.selected .opt-key {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      position: relative;
+      z-index: 1;
+    }
+    .opt-btn.correct .opt-key {
+      background: var(--ok);
+      color: #FFFFFF;
+      border-color: var(--ok);
+    }
+    .opt-btn.correct .opt-status { color: var(--ok); }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err);
+      position: relative;
+      z-index: 1;
+    }
+    .opt-btn.wrong .opt-key {
+      background: var(--err);
+      color: #FFFFFF;
+      border-color: var(--err);
+    }
+    .opt-btn.wrong .opt-status { color: var(--err); }
+
+    .explanation-box {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-left: 2px solid var(--accent);
+      background: var(--bg);
+      animation: fadeUp 0.28s var(--ease) both;
+    }
+    .explanation-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .explanation-text {
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
+    .q-foot {
+      padding: 16px 24px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+    }
+
+    /* Palette Sidebar */
+    .palette-panel {
+      position: sticky;
+      top: 76px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .palette-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .palette-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .pal-cell {
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      transition: all 0.15s ease;
+    }
+    .pal-cell:hover { border-color: var(--ink); }
+    .pal-cell.current { outline: 2px solid var(--accent); outline-offset: -2px; color: var(--ink); font-weight: 500; }
+    .pal-cell.answered { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .pal-cell.marked { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .pal-cell.answered.marked { background: var(--warn); color: #FFFFFF; border-color: var(--warn); }
+    .pal-cell.p-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .pal-cell.p-err { background: var(--err-bg); color: var(--err); border-color: var(--err); }
+
+    .palette-legend {
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .palette-foot {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+    }
+    .palette-foot .btn-primary { width: 100%; justify-content: center; }
+
+    .kbd-strip {
+      margin-top: 14px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* RESULTS VIEW */
+    .score-banner {
+      display: grid;
+      grid-template-columns: 1.4fr repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      background: var(--surface);
+      margin-bottom: 28px;
+    }
+    .score-cell {
+      padding: 24px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .score-big {
+      font-family: var(--serif);
+      font-size: clamp(44px, 5vw, 64px);
+      line-height: 0.92;
+      font-weight: 400;
+    }
+    .score-num {
+      font-family: var(--serif);
+      font-size: 36px;
+      line-height: 1;
+    }
+    .score-num.ok { color: var(--ok); }
+    .score-num.err { color: var(--err); }
+
+    .breakdown-grid {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 90px;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .bar-row:last-child { border-bottom: none; }
+    .bar-track { height: 4px; background: var(--subtle); position: relative; }
+    .bar-fill { height: 100%; background: var(--ink); transition: width 0.6s var(--ease); }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .review-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      margin-bottom: 16px;
+      padding: 22px 24px;
+    }
+    .review-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .review-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .review-opt {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+    .review-opt.is-correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+    .review-opt.is-wrong { border-color: var(--err); background: var(--err-bg); color: var(--err); }
+
+    /* Modal Overlay (Google Sites iframe safe) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 11, 12, 0.55);
+      display: grid;
+      place-items: center;
+      z-index: 500;
+      padding: 20px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      padding: 28px;
+      animation: fadeUp 0.24s var(--ease) both;
+    }
+    .modal-title {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 400;
+      margin-bottom: 10px;
+    }
+    .modal-body {
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-bottom: 24px;
+    }
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      margin: 16px 0 24px;
+    }
+    .modal-stat {
+      padding: 12px;
+      text-align: center;
+      border-right: 1px solid var(--line);
+    }
+    .modal-stat:last-child { border-right: none; }
+    .modal-stat strong { display: block; font-family: var(--mono); font-size: 18px; }
+    .modal-stat span { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Mobile Palette Drawer */
+    .mobile-pal-btn { display: none; }
+
+    @media (max-width: 960px) {
+      .span-8, .span-6, .span-4 { grid-column: span 12; }
+      .runner-layout { grid-template-columns: 1fr; }
+      .palette-panel {
+        display: none;
+        position: fixed;
+        inset: 56px 0 0 0;
+        z-index: 300;
+        top: 56px;
+        border: none;
+        overflow-y: auto;
+      }
+      .palette-panel.drawer-open { display: block; }
+      .mobile-pal-btn { display: inline-flex; }
+      .score-banner { grid-template-columns: 1fr 1fr; }
+      .score-banner .score-cell:first-child { grid-column: span 2; }
+      .theory-shell { grid-template-columns: 1fr; }
+      .theory-sidebar { border-right: none; border-bottom: 1px solid var(--line); }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 0 14px; grid-template-columns: auto 1fr auto; gap: 10px; }
+      .nav-tab { padding: 0 14px; }
+      .bank-stat { display: none; }
+      main { padding: 24px 14px 60px; }
+      .launch-bar { flex-direction: column; align-items: stretch; }
+      .btn-primary { justify-content: center; }
+      .q-body { padding: 20px 16px; }
+      .review-opts { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 120px 1fr 70px; }
+      .kbd-strip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <header>
+    <button class="brand" id="brand-btn" aria-label="NEET INDEX Home">
+      NEET <span class="brand-slash">/</span> INDEX
+    </button>
+
+    <nav class="nav-tabs" aria-label="Primary">
+      <button class="nav-tab active" data-tab="configure">Configure</button>
+      <button class="nav-tab" data-tab="theory">Theory</button>
+    </nav>
+
+    <div class="header-right">
+      <span class="bank-stat" id="bank-stat">LOADING…</span>
+      <button class="theme-btn" id="theme-toggle">DARK</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== CONFIGURE VIEW ==================== -->
+    <section id="view-configure">
+      <div class="view-head">
+        <h1 class="view-title">Configure <em>Session</em></h1>
+        <span class="mono-meta" id="config-meta">000 QUESTIONS INDEXED</span>
+      </div>
+
+      <div class="config-grid">
+        <div class="cell span-6">
+          <div class="cell-label"><span><span class="cell-num">01</span>Subject</span></div>
+          <div class="seg-group" id="filter-subject"></div>
+        </div>
+
+        <div class="cell span-6">
+          <div class="cell-label">
+            <span><span class="cell-num">02</span>Chapter</span>
+            <span id="chapter-count-meta"></span>
+          </div>
+          <select class="swiss-select" id="filter-chapter" aria-label="Select Chapter"></select>
+        </div>
+
+        <div class="cell span-6">
+          <div class="cell-label"><span><span class="cell-num">03</span>Collection</span></div>
+          <div class="seg-group" id="filter-collection"></div>
+        </div>
+
+        <div class="cell span-6">
+          <div class="cell-label"><span><span class="cell-num">04</span>Format</span></div>
+          <div class="seg-group" id="filter-format"></div>
+        </div>
+
+        <div class="cell span-4">
+          <div class="cell-label"><span><span class="cell-num">05</span>Difficulty</span></div>
+          <div class="seg-group" id="filter-difficulty"></div>
+        </div>
+
+        <div class="cell span-4">
+          <div class="cell-label"><span><span class="cell-num">06</span>Question Count</span></div>
+          <div class="seg-group" id="filter-count"></div>
+        </div>
+
+        <div class="cell span-4">
+          <div class="cell-label"><span><span class="cell-num">07</span>Mode &amp; Order</span></div>
+          <div class="seg-group" id="filter-mode"></div>
+        </div>
+      </div>
+
+      <div class="launch-bar">
+        <div class="launch-summary">
+          <span class="launch-count"><strong id="matched-count">0</strong>READY</span>
+          <span class="launch-divider">/</span>
+          <span id="matched-pyq">0 PYQS</span>
+          <span class="launch-divider">/</span>
+          <span id="matched-time">UNTIMED</span>
+        </div>
+        <button class="btn-primary" id="start-btn" disabled>
+          <span>Start Session</span>
+          <span class="arrow">↗</span>
+        </button>
+      </div>
+
+      <div class="empty-notice hidden" id="empty-bank-notice">
+        <span>No chapter files loaded. Upload <strong>data/manifest.js</strong> and <strong>data/bio-01.js</strong> to your repository.</span>
+      </div>
+    </section>
+
+    <!-- ==================== THEORY VIEW ==================== -->
+    <section id="view-theory" class="hidden">
+      <div class="view-head">
+        <h1 class="view-title">Theory <em>Notes</em></h1>
+        <span class="mono-meta" id="theory-meta">00 CHAPTERS</span>
+      </div>
+
+      <div id="theory-root"></div>
+    </section>
+
+    <!-- ==================== TEST RUNNER VIEW ==================== -->
+    <section id="view-runner" class="hidden">
+      <div class="session-bar">
+        <div class="session-left">
+          <button class="btn-ghost" id="exit-session-btn">← Exit</button>
+          <span class="mono-meta" id="runner-progress">01 / 45</span>
+          <span class="tag" id="runner-mode-tag">PRACTICE</span>
+        </div>
+        <div class="session-right">
+          <div class="timer" id="runner-timer">00:00</div>
+          <button class="btn-ghost mobile-pal-btn" id="mobile-palette-toggle">Palette</button>
+        </div>
+      </div>
+
+      <div class="runner-layout">
+        <div>
+          <article class="q-stage">
+            <div class="q-head">
+              <div class="q-tags" id="q-tags"></div>
+              <div class="q-actions">
+                <button class="btn-ghost" id="flag-btn">Mark (M)</button>
+                <button class="btn-ghost" id="bookmark-btn">Bookmark (B)</button>
+              </div>
+            </div>
+
+            <div class="q-body" id="q-body"></div>
+
+            <div class="q-foot">
+              <div style="display:flex; gap:8px;">
+                <button class="btn-ghost" id="prev-btn">← Prev</button>
+                <button class="btn-ghost hidden" id="clear-btn">Clear (C)</button>
+              </div>
+              <button class="btn-primary" id="next-btn">
+                <span id="next-btn-label">Next</span>
+                <span class="arrow">→</span>
+              </button>
+            </div>
+          </article>
+
+          <div class="kbd-strip">
+            <span>A–D / 1–4 : SELECT</span>
+            <span>← / → : NAVIGATE</span>
+            <span>M : MARK</span>
+            <span>B : BOOKMARK</span>
+            <span>C : CLEAR</span>
+          </div>
+        </div>
+
+        <aside class="palette-panel" id="palette-panel">
+          <div class="palette-head">
+            <span class="mono-meta">QUESTION PALETTE</span>
+            <button class="btn-ghost mobile-pal-btn" id="mobile-palette-close">Close</button>
+          </div>
+          <div class="palette-grid" id="palette-grid"></div>
+          <div class="palette-legend" id="palette-legend"></div>
+          <div class="palette-foot">
+            <button class="btn-primary" id="submit-btn">
+              <span>Finish &amp; Score</span>
+              <span class="arrow">↗</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== RESULTS VIEW ==================== -->
+    <section id="view-results" class="hidden">
+      <div class="view-head">
+        <h1 class="view-title">Session <em>Report</em></h1>
+        <span class="mono-meta" id="results-meta">NTA +4 / −1 SCORING</span>
+      </div>
+
+      <div class="score-banner" id="score-banner"></div>
+      <div class="breakdown-grid hidden" id="results-breakdown"></div>
+
+      <div class="results-actions">
+        <div class="seg-group" id="review-filters"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-ghost hidden" id="retry-wrong-btn">Retry Incorrect &amp; Skipped</button>
+          <button class="btn-primary" id="back-config-btn">
+            <span>New Session</span>
+            <span class="arrow">↗</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="review-list"></div>
+    </section>
+  </main>
+
+  <!-- Safe Modal (no native window.confirm inside iframes) -->
+  <div class="modal-backdrop hidden" id="modal">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="modal-cancel">Cancel</button>
+        <button class="btn-primary" id="modal-confirm"><span>Confirm</span><span class="arrow">↗</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GLOBAL REGISTRIES FOR EXTERNAL DATA FILES
+    // =========================================================================
+    window.NEET_BANK = window.NEET_BANK || [];
+    window.NEET_THEORY = window.NEET_THEORY || [];
+    window.NEET_MANIFEST = window.NEET_MANIFEST || { chapters: [], theory: [] };
+
+    (function () {
+      "use strict";
+
+      // Safe localStorage wrapper (never crashes in restricted iframes)
+      const Store = {
+        get(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch { return fallback; }
+        },
+        set(key, val) {
+          try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+        }
+      };
+
+      // Application State
+      const state = {
+        bank: [],
+        theory: [],
+        activeTab: "configure",
+        activeTheoryIdx: 0,
+        bookmarks: new Set(Store.get("neet_index_bookmarks", [])),
+        mistakes: new Set(Store.get("neet_index_mistakes", [])),
+        filters: {
+          subject: "All",
+          chapter: "All",
+          collection: "All",
+          format: "All",
+          difficulty: "All",
+          count: 45,
+          mode: "practice", // practice | exam
+          order: "shuffle"  // shuffle | sequential
+        },
+        session: null,
+        reviewFilter: "all",
+        modalConfirmFn: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const formatTime = (sec) => {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return h > 0 ? `${pad2(h)}:${pad2(m)}:${pad2(r)}` : `${pad2(m)}:${pad2(r)}`;
+      };
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function saveUserSets() {
+        Store.set("neet_index_bookmarks", [...state.bookmarks]);
+        Store.set("neet_index_mistakes", [...state.mistakes]);
+      }
+
+      // =========================================================================
+      // DYNAMIC SCRIPT LOADER (WORKS ON GITHUB PAGES, GOOGLE SITES, AND FILE://)
+      // =========================================================================
+      function loadScript(src) {
+        return new Promise((resolve) => {
+          const s = document.createElement("script");
+          const isLocalFile = window.location.protocol === "file:";
+          const bust = isLocalFile ? "" : (src.includes("?") ? "&" : "?") + "v=" + Math.floor(Date.now() / 60000);
+          s.src = src + bust;
+          s.async = false;
+          s.onload = () => resolve({ src, ok: true });
+          s.onerror = () => resolve({ src, ok: false });
+          document.body.appendChild(s);
+        });
+      }
+
+      async function bootData() {
+        await loadScript("data/manifest.js");
+        const manifest = window.NEET_MANIFEST || {};
+        const chapterFiles = Array.isArray(manifest.chapters) ? manifest.chapters : [];
+        const theoryFiles = Array.isArray(manifest.theory) ? manifest.theory : [];
+
+        await Promise.all([
+          ...chapterFiles.map(loadScript),
+          ...theoryFiles.map(loadScript)
+        ]);
+
+        // Deduplicate by ID
+        const byId = new Map();
+        for (const q of window.NEET_BANK) {
+          if (q && q.id && Array.isArray(q.options) && q.options.length >= 2) {
+            byId.set(String(q.id), {
+              ...q,
+              id: String(q.id),
+              subject: q.subject || "Biology",
+              chapter: q.chapter || "General",
+              chapterCode: q.chapterCode || "",
+              format: (q.format || "mcq").toLowerCase(),
+              difficulty: q.difficulty || "Medium",
+              pyq: q.pyq || null
+            });
+          }
+        }
+
+        // Deterministic sort: Subject -> ChapterCode -> ID
+        const subjOrder = { Physics: 1, Chemistry: 2, Biology: 3 };
+        state.bank = [...byId.values()].sort((a, b) => {
+          const sa = subjOrder[a.subject] || 9;
+          const sb = subjOrder[b.subject] || 9;
+          if (sa !== sb) return sa - sb;
+          const ca = a.chapterCode.localeCompare(b.chapterCode, undefined, { numeric: true });
+          if (ca !== 0) return ca;
+          return a.id.localeCompare(b.id, undefined, { numeric: true });
+        });
+
+        state.theory = Array.isArray(window.NEET_THEORY) ? window.NEET_THEORY.slice() : [];
+
+        updateHeaderStats();
+        renderConfigure();
+        renderTheory();
+      }
+
+      // =========================================================================
+      // THEME & CURSOR
+      // =========================================================================
+      function initTheme() {
+        const saved = Store.get("neet_index_theme", "light");
+        applyTheme(saved);
+        $("theme-toggle").addEventListener("click", () => {
+          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          applyTheme(next);
+          Store.set("neet_index_theme", next);
+        });
+      }
+
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        $("theme-toggle").textContent = t === "dark" ? "LIGHT" : "DARK";
+      }
+
+      function initCursor() {
+        if (window.matchMedia("(hover: none), (pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+        const dot = $("cursor-dot");
+        const ring = $("cursor-ring");
+        let mx = 0, my = 0, rx = 0, ry = 0, visible = false;
+
+        window.addEventListener("mousemove", (e) => {
+          mx = e.clientX; my = e.clientY;
+          dot.style.left = mx + "px";
+          dot.style.top = my + "px";
+          if (!visible) {
+            visible = true;
+            dot.style.opacity = "1";
+            ring.style.opacity = "0.45";
+          }
+        });
+        document.addEventListener("mouseleave", () => {
+          visible = false;
+          dot.style.opacity = "0";
+          ring.style.opacity = "0";
+        });
+        document.addEventListener("mouseover", (e) => {
+          const interactive = e.target.closest("button, select, a, .opt-btn, .pal-cell");
+          ring.classList.toggle("hover", !!interactive);
+        });
+
+        (function tick() {
+          rx += (mx - rx) * 0.18;
+          ry += (my - ry) * 0.18;
+          ring.style.left = rx + "px";
+          ring.style.top = ry + "px";
+          requestAnimationFrame(tick);
+        })();
+      }
+
+      // =========================================================================
+      // NAVIGATION & VIEW SWITCHING
+      // =========================================================================
+      function showView(name) {
+        ["configure", "theory", "runner", "results"].forEach((v) => {
+          $("view-" + v).classList.toggle("hidden", v !== name);
+        });
+        $("progress-bar").classList.toggle("active", name === "runner");
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === name);
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function requestLeaveSession(thenFn) {
+        if (state.session && !state.session.submitted) {
+          openModal(
+            "Leave active session?",
+            "Your current progress in this session will be discarded.",
+            null,
+            () => {
+              stopTimer();
+              state.session = null;
+              thenFn();
+            }
+          );
+        } else {
+          stopTimer();
+          state.session = null;
+          thenFn();
+        }
+      }
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          requestLeaveSession(() => {
+            state.activeTab = target;
+            if (target === "configure") renderConfigure();
+            if (target === "theory") renderTheory();
+            showView(target);
+          });
+        });
+      });
+
+      $("brand-btn").addEventListener("click", () => {
+        requestLeaveSession(() => {
+          state.activeTab = "configure";
+          renderConfigure();
+          showView("configure");
+        });
+      });
+
+      function updateHeaderStats() {
+        const chapters = new Set(state.bank.map((q) => `${q.subject}::${q.chapter}`));
+        $("bank-stat").textContent = `${String(state.bank.length).padStart(3, "0")} QS · ${pad2(chapters.size)} CH`;
+        $("config-meta").textContent = `${String(state.bank.length).padStart(3, "0")} QUESTIONS · ${pad2(chapters.size)} CHAPTERS`;
+        $("empty-bank-notice").classList.toggle("hidden", state.bank.length > 0);
+      }
+
+      // =========================================================================
+      // CONFIGURE VIEW
+      // =========================================================================
+      function getFilteredPool(override = {}) {
+        const f = { ...state.filters, ...override };
+        return state.bank.filter((q) => {
+          if (f.subject !== "All" && q.subject !== f.subject) return false;
+          if (f.chapter !== "All" && q.chapter !== f.chapter) return false;
+          if (f.collection === "PYQ" && !q.pyq) return false;
+          if (f.collection === "Bookmarked" && !state.bookmarks.has(q.id)) return false;
+          if (f.collection === "Incorrect" && !state.mistakes.has(q.id)) return false;
+          if (f.format !== "All" && q.format !== f.format) return false;
+          if (f.difficulty !== "All" && q.difficulty !== f.difficulty) return false;
+          return true;
+        });
+      }
+
+      function renderSeg(containerId, items, activeVal, onSelect) {
+        const el = $(containerId);
+        el.innerHTML = items.map((item) => `
+          <button type="button" class="seg-btn ${item.val === activeVal ? "active" : ""}" data-val="${esc(item.val)}">
+            <span>${esc(item.label)}</span>
+            ${item.count !== undefined ? `<span class="seg-count">${item.count}</span>` : ""}
+          </button>
+        `).join("");
+        el.querySelectorAll(".seg-btn").forEach((b) => {
+          b.addEventListener("click", () => onSelect(b.dataset.val));
+        });
+      }
+
+      function renderConfigure() {
+        const f = state.filters;
+
+        // 01 Subject
+        const subjects = ["All", "Physics", "Chemistry", "Biology"].map((s) => ({
+          val: s,
+          label: s,
+          count: s === "All" ? state.bank.length : state.bank.filter((q) => q.subject === s).length
+        }));
+        renderSeg("filter-subject", subjects, f.subject, (val) => {
+          f.subject = val;
+          f.chapter = "All";
+          renderConfigure();
+        });
+
+        // 02 Chapter dropdown (filtered by Subject)
+        const subjPool = f.subject === "All" ? state.bank : state.bank.filter((q) => q.subject === f.subject);
+        const chapterMap = new Map();
+        for (const q of subjPool) {
+          if (!chapterMap.has(q.chapter)) {
+            chapterMap.set(q.chapter, { code: q.chapterCode, count: 0, subject: q.subject });
+          }
+          chapterMap.get(q.chapter).count++;
+        }
+        if (f.chapter !== "All" && !chapterMap.has(f.chapter)) f.chapter = "All";
+
+        const chSel = $("filter-chapter");
+        chSel.innerHTML = `<option value="All">All Chapters (${subjPool.length})</option>` +
+          [...chapterMap.entries()].map(([name, info]) => {
+            const prefix = info.code ? `${info.code} — ` : "";
+            return `<option value="${esc(name)}" ${f.chapter === name ? "selected" : ""}>${esc(prefix + name)} (${info.count})</option>`;
+          }).join("");
+        $("chapter-count-meta").textContent = `${chapterMap.size} AVAILABLE`;
+
+        // 03 Collection
+        const baseForColl = getFilteredPool({ collection: "All" });
+        renderSeg("filter-collection", [
+          { val: "All", label: "All", count: baseForColl.length },
+          { val: "PYQ", label: "PYQs Only", count: baseForColl.filter((q) => q.pyq).length },
+          { val: "Bookmarked", label: "Bookmarked", count: baseForColl.filter((q) => state.bookmarks.has(q.id)).length },
+          { val: "Incorrect", label: "Incorrect", count: baseForColl.filter((q) => state.mistakes.has(q.id)).length }
+        ], f.collection, (val) => { f.collection = val; renderConfigure(); });
+
+        // 04 Format
+        const baseForFmt = getFilteredPool({ format: "All" });
+        renderSeg("filter-format", [
+          { val: "All", label: "All", count: baseForFmt.length },
+          { val: "mcq", label: "MCQ", count: baseForFmt.filter((q) => q.format === "mcq").length },
+          { val: "statement", label: "Statement", count: baseForFmt.filter((q) => q.format === "statement").length },
+          { val: "ar", label: "Assertion–Reason", count: baseForFmt.filter((q) => q.format === "ar").length },
+          { val: "match", label: "Match", count: baseForFmt.filter((q) => q.format === "match").length }
+        ], f.format, (val) => { f.format = val; renderConfigure(); });
+
+        // 05 Difficulty
+        const baseForDiff = getFilteredPool({ difficulty: "All" });
+        renderSeg("filter-difficulty", [
+          { val: "All", label: "All", count: baseForDiff.length },
+          { val: "Easy", label: "Easy", count: baseForDiff.filter((q) => q.difficulty === "Easy").length },
+          { val: "Medium", label: "Medium", count: baseForDiff.filter((q) => q.difficulty === "Medium").length },
+          { val: "Hard", label: "Hard", count: baseForDiff.filter((q) => q.difficulty === "Hard").length }
+        ], f.difficulty, (val) => { f.difficulty = val; renderConfigure(); });
+
+        // 06 Question Count
+        renderSeg("filter-count", [
+          { val: "10", label: "10" },
+          { val: "20", label: "20" },
+          { val: "30", label: "30" },
+          { val: "45", label: "45" },
+          { val: "90", label: "90" },
+          { val: "180", label: "180" },
+          { val: "All", label: "All" }
+        ], String(f.count), (val) => {
+          f.count = val === "All" ? "All" : Number(val);
+          renderConfigure();
+        });
+
+        // 07 Mode & Order
+        const modeEl = $("filter-mode");
+        modeEl.innerHTML = `
+          <button type="button" class="seg-btn ${f.mode === "practice" ? "active" : ""}" data-m="practice">Practice</button>
+          <button type="button" class="seg-btn ${f.mode === "exam" ? "active" : ""}" data-m="exam">Exam (CBT)</button>
+          <button type="button" class="seg-btn ${f.order === "shuffle" ? "active" : ""}" data-o="shuffle">Shuffle</button>
+          <button type="button" class="seg-btn ${f.order === "sequential" ? "active" : ""}" data-o="sequential">Sequential</button>
+        `;
+        modeEl.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => {
+          f.mode = b.dataset.m; renderConfigure();
+        }));
+        modeEl.querySelectorAll("[data-o]").forEach((b) => b.addEventListener("click", () => {
+          f.order = b.dataset.o; renderConfigure();
+        }));
+
+        // Update Launch Summary
+        const pool = getFilteredPool();
+        const launchN = f.count === "All" ? pool.length : Math.min(pool.length, Number(f.count));
+        const pyqCount = pool.filter((q) => q.pyq).length;
+
+        $("matched-count").textContent = launchN;
+        $("matched-pyq").textContent = `${pyqCount} PYQS IN POOL`;
+        $("matched-time").textContent = f.mode === "exam" ? `${launchN} MIN TIMED` : "UNTIMED PRACTICE";
+        $("start-btn").disabled = launchN === 0;
+      }
+
+      $("filter-chapter").addEventListener("change", (e) => {
+        state.filters.chapter = e.target.value;
+        renderConfigure();
+      });
+
+      $("start-btn").addEventListener("click", () => {
+        const pool = getFilteredPool();
+        if (!pool.length) return;
+        const ordered = state.filters.order === "shuffle" ? shuffle(pool) : pool.slice();
+        const count = state.filters.count === "All" ? ordered.length : Math.min(ordered.length, Number(state.filters.count));
+        startSession(ordered.slice(0, count), state.filters.mode);
+      });
+
+      // =========================================================================
+      // THEORY VIEW (EMPTY PLACEHOLDER UNTIL theory/*.js FILES ARE ADDED)
+      // =========================================================================
+      function renderTheory() {
+        $("theory-meta").textContent = `${pad2(state.theory.length)} CHAPTERS`;
+        const root = $("theory-root");
+        if (!state.theory.length) {
+          root.innerHTML = `
+            <div class="theory-empty">
+              <div class="theory-empty-title">Empty.</div>
+              <div class="mono-meta">THEORY MODULES WILL APPEAR HERE ONCE ADDED</div>
+            </div>
+          `;
+          return;
+        }
+
+        const idx = Math.min(state.activeTheoryIdx, state.theory.length - 1);
+        const current = state.theory[idx];
+        root.innerHTML = `
+          <div class="theory-shell">
+            <aside class="theory-sidebar">
+              ${state.theory.map((t, i) => `
+                <button class="theory-item ${i === idx ? "active" : ""}" data-ti="${i}">
+                  <div class="mono-meta" style="color:inherit;opacity:.65;">${esc(t.subject || "")} ${esc(t.chapterCode || "")}</div>
+                  <div style="margin-top:4px;font-weight:500;">${esc(t.chapter || t.title || "Untitled")}</div>
+                </button>
+              `).join("")}
+            </aside>
+            <article class="theory-content">
+              <div class="mono-meta" style="margin-bottom:8px;">${esc(current.subject || "")} · ${esc(current.chapterCode || "")}</div>
+              <h2>${esc(current.chapter || current.title || "")}</h2>
+              <div>${current.html || esc(current.content || "")}</div>
+            </article>
+          </div>
+        `;
+        root.querySelectorAll("[data-ti]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.activeTheoryIdx = Number(b.dataset.ti);
+            renderTheory();
+          });
+        });
+      }
+
+      // =========================================================================
+      // TEST RUNNER ENGINE
+      // =========================================================================
+      function startSession(questions, mode) {
+        stopTimer();
+        state.session = {
+          questions,
+          mode,
+          index: 0,
+          answers: new Array(questions.length).fill(null),
+          marked: new Set(),
+          submitted: false,
+          startTime: Date.now(),
+          elapsedSec: 0,
+          totalSec: questions.length * 60, // NTA standard: 1 min per question
+          timerId: null
+        };
+
+        $("runner-mode-tag").textContent = mode === "exam" ? "EXAM CBT" : "PRACTICE";
+        $("clear-btn").classList.toggle("hidden", mode !== "exam");
+        showView("runner");
+        renderQuestion();
+        renderPalette();
+        startTimer();
+      }
+
+      function startTimer() {
+        const s = state.session;
+        if (!s) return;
+        const timerEl = $("runner-timer");
+        const update = () => {
+          s.elapsedSec = Math.floor((Date.now() - s.startTime) / 1000);
+          if (s.mode === "exam") {
+            const rem = Math.max(0, s.totalSec - s.elapsedSec);
+            timerEl.textContent = formatTime(rem);
+            timerEl.classList.toggle("urgent", rem <= 300);
+            if (rem === 0) finishSession();
+          } else {
+            timerEl.textContent = formatTime(s.elapsedSec);
+            timerEl.classList.remove("urgent");
+          }
+        };
+        update();
+        s.timerId = setInterval(update, 1000);
+      }
+
+      function stopTimer() {
+        if (state.session && state.session.timerId) {
+          clearInterval(state.session.timerId);
+          state.session.timerId = null;
+        }
+      }
+
+      function renderQuestion() {
+        const s = state.session;
+        if (!s) return;
+        const q = s.questions[s.index];
+        const chosen = s.answers[s.index];
+        const isLocked = s.mode === "practice" && chosen !== null;
+
+        // Progress bar & header
+        const pct = ((s.index + 1) / s.questions.length) * 100;
+        $("progress-bar").style.width = pct + "%";
+        $("runner-progress").textContent = `${pad2(s.index + 1)} / ${pad2(s.questions.length)}`;
+
+        // Tags
+        $("q-tags").innerHTML = `
+          <span class="tag">Q.${pad2(s.index + 1)}</span>
+          <span class="tag">${esc(q.subject)}</span>
+          <span class="tag">${esc(q.chapter)}</span>
+          <span class="tag">${esc(q.difficulty)}</span>
+          ${q.pyq ? `<span class="tag tag-pyq">${esc(q.pyq)}</span>` : ""}
+        `;
+
+        // Flag / Bookmark buttons
+        const flagBtn = $("flag-btn");
+        const bmBtn = $("bookmark-btn");
+        flagBtn.classList.toggle("active-flag", s.marked.has(s.index));
+        flagBtn.textContent = s.marked.has(s.index) ? "Marked (M)" : "Mark (M)";
+        bmBtn.classList.toggle("active-bm", state.bookmarks.has(q.id));
+        bmBtn.textContent = state.bookmarks.has(q.id) ? "Bookmarked (B)" : "Bookmark (B)";
+
+        // Format-specific blocks
+        let specialHTML = "";
+        if (q.svg) {
+          specialHTML += `<div class="q-visual">${q.svg}</div>`;
+        } else if (q.image) {
+          specialHTML += `<div class="q-visual"><img src="${esc(q.image)}" alt="Question diagram" /></div>`;
+        }
+
+        if (q.format === "statement" && Array.isArray(q.statements)) {
+          specialHTML += `<div class="q-block">${q.statements.map((st, idx) => `
+            <div class="q-block-row"><span class="q-block-key">0${idx + 1}</span>${esc(st)}</div>
+          `).join("")}</div>`;
+        } else if (q.format === "ar") {
+          specialHTML += `
+            <div class="q-block">
+              <div class="q-block-row"><span class="q-block-key">Assertion (A)</span>${esc(q.assertion)}</div>
+              <div class="q-block-row"><span class="q-block-key">Reason (R)</span>${esc(q.reason)}</div>
+            </div>
+          `;
+        } else if (q.format === "match" && q.match) {
+          const rows = Math.max(q.match.col1.length, q.match.col2.length);
+          let bodyRows = "";
+          for (let r = 0; r < rows; r++) {
+            bodyRows += `<tr><td>${esc(q.match.col1[r] || "")}</td><td>${esc(q.match.col2[r] || "")}</td></tr>`;
+          }
+          specialHTML += `
+            <table class="match-table">
+              <thead><tr><th>${esc(q.match.col1Header || "List I")}</th><th>${esc(q.match.col2Header || "List II")}</th></tr></thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          `;
+        }
+
+        // Options
+        const keys = ["A", "B", "C", "D"];
+        const optionsHTML = q.options.map((opt, idx) => {
+          let cls = "opt-btn";
+          let status = "";
+          if (isLocked) {
+            cls += " locked";
+            if (idx === q.answer) { cls += " correct"; status = "CORRECT"; }
+            else if (idx === chosen) { cls += " wrong"; status = "INCORRECT"; }
+          } else if (chosen === idx) {
+            cls += " selected";
+            status = "SELECTED";
+          }
+          return `
+            <button type="button" class="${cls}" data-opt="${idx}">
+              <span class="opt-key">${keys[idx]}</span>
+              <span class="opt-text">${esc(opt)}</span>
+              <span class="opt-status">${status}</span>
+            </button>
+          `;
+        }).join("");
+
+        // Explanation (Practice mode once answered)
+        const expHTML = (isLocked && q.explanation) ? `
+          <div class="explanation-box">
+            <div class="explanation-title">NCERT Explanation</div>
+            <div class="explanation-text">${esc(q.explanation)}</div>
+          </div>
+        ` : "";
+
+        $("q-body").innerHTML = `
+          <div class="q-stem">${esc(q.stem)}</div>
+          ${specialHTML}
+          <div class="options-list">${optionsHTML}</div>
+          ${expHTML}
+        `;
+
+        $("q-body").querySelectorAll("[data-opt]").forEach((btn) => {
+          btn.addEventListener("click", () => selectOption(Number(btn.dataset.opt)));
+        });
+
+        // Navigation buttons
+        $("prev-btn").disabled = s.index === 0;
+        $("clear-btn").disabled = chosen === null;
+        $("next-btn-label").textContent = s.index === s.questions.length - 1 ? "Finish" : "Next";
+      }
+
+      function selectOption(optIdx) {
+        const s = state.session;
+        if (!s || s.submitted) return;
+        const q = s.questions[s.index];
+
+        if (s.mode === "practice") {
+          if (s.answers[s.index] !== null) return;
+          s.answers[s.index] = optIdx;
+          if (optIdx === q.answer) state.mistakes.delete(q.id);
+          else state.mistakes.add(q.id);
+          saveUserSets();
+        } else {
+          // Exam mode: clicking active option toggles it off
+          s.answers[s.index] = s.answers[s.index] === optIdx ? null : optIdx;
+        }
+        renderQuestion();
+        renderPalette();
+      }
+
+      function renderPalette() {
+        const s = state.session;
+        if (!s) return;
+        const grid = $("palette-grid");
+        grid.innerHTML = s.questions.map((q, i) => {
+          const ans = s.answers[i];
+          const classes = ["pal-cell"];
+          if (i === s.index) classes.push("current");
+          if (s.mode === "practice" && ans !== null) {
+            classes.push(ans === q.answer ? "p-ok" : "p-err");
+          } else {
+            if (ans !== null) classes.push("answered");
+            if (s.marked.has(i)) classes.push("marked");
+          }
+          return `<button type="button" class="${classes.join(" ")}" data-pi="${i}">${pad2(i + 1)}</button>`;
+        }).join("");
+
+        grid.querySelectorAll("[data-pi]").forEach((b) => {
+          b.addEventListener("click", () => {
+            s.index = Number(b.dataset.pi);
+            $("palette-panel").classList.remove("drawer-open");
+            renderQuestion();
+            renderPalette();
+          });
+        });
+
+        const answered = s.answers.filter((a) => a !== null).length;
+        const unmarkedLeft = s.questions.length - answered;
+        $("palette-legend").innerHTML = `
+          <span>ANSWERED: ${answered}</span>
+          <span>LEFT: ${unmarkedLeft}</span>
+          <span>MARKED: ${s.marked.size}</span>
+          <span>TOTAL: ${s.questions.length}</span>
+        `;
+      }
+
+      $("prev-btn").addEventListener("click", () => {
+        if (!state.session || state.session.index === 0) return;
+        state.session.index--;
+        renderQuestion();
+        renderPalette();
+      });
+
+      $("next-btn").addEventListener("click", () => {
+        const s = state.session;
+        if (!s) return;
+        if (s.index < s.questions.length - 1) {
+          s.index++;
+          renderQuestion();
+          renderPalette();
+        } else {
+          promptFinishSession();
+        }
+      });
+
+      $("clear-btn").addEventListener("click", () => {
+        const s = state.session;
+        if (!s || s.mode !== "exam") return;
+        s.answers[s.index] = null;
+        renderQuestion();
+        renderPalette();
+      });
+
+      $("flag-btn").addEventListener("click", () => {
+        const s = state.session;
+        if (!s) return;
+        if (s.marked.has(s.index)) s.marked.delete(s.index);
+        else s.marked.add(s.index);
+        renderQuestion();
+        renderPalette();
+      });
+
+      $("bookmark-btn").addEventListener("click", () => {
+        const s = state.session;
+        if (!s) return;
+        const id = s.questions[s.index].id;
+        if (state.bookmarks.has(id)) state.bookmarks.delete(id);
+        else state.bookmarks.add(id);
+        saveUserSets();
+        renderQuestion();
+      });
+
+      $("submit-btn").addEventListener("click", promptFinishSession);
+      $("exit-session-btn").addEventListener("click", () => {
+        requestLeaveSession(() => {
+          renderConfigure();
+          showView("configure");
+        });
+      });
+
+      $("mobile-palette-toggle").addEventListener("click", () => {
+        $("palette-panel").classList.add("drawer-open");
+      });
+      $("mobile-palette-close").addEventListener("click", () => {
+        $("palette-panel").classList.remove("drawer-open");
+      });
+
+      function promptFinishSession() {
+        const s = state.session;
+        if (!s) return;
+        const answered = s.answers.filter((a) => a !== null).length;
+        const skipped = s.questions.length - answered;
+        openModal(
+          "Finish and score session?",
+          "Responses will be evaluated using NTA NEET UG (+4 / −1) marking.",
+          [
+            { val: answered, label: "Answered" },
+            { val: skipped, label: "Skipped" },
+            { val: s.marked.size, label: "Marked" }
+          ],
+          finishSession
+        );
+      }
+
+      // Keyboard Shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (!$("modal").classList.contains("hidden")) {
+          if (e.key === "Escape") closeModal();
+          return;
+        }
+        const s = state.session;
+        if (!s || s.submitted || $("view-runner").classList.contains("hidden")) return;
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+        const k = e.key.toLowerCase();
+        if (k === "a" || k === "1") selectOption(0);
+        else if (k === "b" && e.shiftKey) return;
+        else if (k === "1" || k === "2" || k === "3" || k === "4") selectOption(Number(k) - 1);
+        else if (k === "a") selectOption(0);
+        else if (k === "c" && s.mode === "exam") {
+          s.answers[s.index] = null; renderQuestion(); renderPalette();
+        }
+        else if (k === "b") $("bookmark-btn").click();
+        else if (k === "m") $("flag-btn").click();
+        else if (e.key === "ArrowLeft") $("prev-btn").click();
+        else if (e.key === "ArrowRight") $("next-btn").click();
+      });
+
+      // =========================================================================
+      // RESULTS & REVIEW
+      // =========================================================================
+      function finishSession() {
+        const s = state.session;
+        if (!s || s.submitted) return;
+        stopTimer();
+        s.submitted = true;
+        $("palette-panel").classList.remove("drawer-open");
+
+        let correct = 0, wrong = 0, skipped = 0;
+        const bySubj = new Map();
+
+        s.questions.forEach((q, i) => {
+          const ans = s.answers[i];
+          if (!bySubj.has(q.subject)) bySubj.set(q.subject, { c: 0, w: 0, s: 0, total: 0 });
+          const b = bySubj.get(q.subject);
+          b.total++;
+
+          if (ans === null) { skipped++; b.s++; }
+          else if (ans === q.answer) {
+            correct++; b.c++;
+            state.mistakes.delete(q.id);
+          } else {
+            wrong++; b.w++;
+            state.mistakes.add(q.id);
+          }
+        });
+        saveUserSets();
+
+        const score = correct * 4 - wrong;
+        const maxScore = s.questions.length * 4;
+        const attempted = correct + wrong;
+        const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+
+        $("results-meta").textContent = `${s.mode.toUpperCase()} · ${formatTime(s.elapsedSec)} ELAPSED`;
+        $("score-banner").innerHTML = `
+          <div class="score-cell">
+            <span class="mono-meta">NET NEET SCORE</span>
+            <div class="score-big">${score} <span style="font-size:24px;color:var(--muted);">/ ${maxScore}</span></div>
+          </div>
+          <div class="score-cell">
+            <span class="mono-meta">CORRECT (+4)</span>
+            <div class="score-num ok">${correct}</div>
+          </div>
+          <div class="score-cell">
+            <span class="mono-meta">INCORRECT (−1)</span>
+            <div class="score-num err">${wrong}</div>
+          </div>
+          <div class="score-cell">
+            <span class="mono-meta">SKIPPED (0)</span>
+            <div class="score-num">${skipped}</div>
+          </div>
+          <div class="score-cell">
+            <span class="mono-meta">ACCURACY</span>
+            <div class="score-num">${accuracy}%</div>
+          </div>
+        `;
+
+        // Subject breakdown (if multiple subjects)
+        const bdEl = $("results-breakdown");
+        if (bySubj.size > 1) {
+          bdEl.classList.remove("hidden");
+          bdEl.innerHTML = `<div class="mono-meta" style="margin-bottom:12px;">SUBJECT BREAKDOWN</div>` +
+            [...bySubj.entries()].map(([subj, d]) => {
+              const p = Math.round((d.c / d.total) * 100);
+              return `
+                <div class="bar-row">
+                  <span style="font-weight:500;">${esc(subj)}</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div>
+                  <span class="mono-meta" style="text-align:right;">${d.c}/${d.total} (${p}%)</span>
+                </div>
+              `;
+            }).join("");
+        } else {
+          bdEl.classList.add("hidden");
+        }
+
+        const retryPool = s.questions.filter((q, i) => s.answers[i] !== q.answer);
+        const retryBtn = $("retry-wrong-btn");
+        retryBtn.classList.toggle("hidden", retryPool.length === 0);
+        retryBtn.textContent = `Retry Incorrect & Skipped (${retryPool.length})`;
+        retryBtn.onclick = () => startSession(shuffle(retryPool), "practice");
+
+        state.reviewFilter = "all";
+        renderReviewList();
+        showView("results");
+      }
+
+      function renderReviewList() {
+        const s = state.session;
+        if (!s) return;
+
+        const items = s.questions.map((q, i) => ({
+          q, i,
+          ans: s.answers[i],
+          status: s.answers[i] === null ? "skipped" : (s.answers[i] === q.answer ? "correct" : "wrong")
+        }));
+
+        renderSeg("review-filters", [
+          { val: "all", label: "All", count: items.length },
+          { val: "wrong", label: "Incorrect", count: items.filter((x) => x.status === "wrong").length },
+          { val: "skipped", label: "Skipped", count: items.filter((x) => x.status === "skipped").length },
+          { val: "correct", label: "Correct", count: items.filter((x) => x.status === "correct").length }
+        ], state.reviewFilter, (val) => {
+          state.reviewFilter = val;
+          renderReviewList();
+        });
+
+        const visible = state.reviewFilter === "all" ? items : items.filter((x) => x.status === state.reviewFilter);
+        const keys = ["A", "B", "C", "D"];
+
+        $("review-list").innerHTML = visible.map(({ q, i, ans, status }) => {
+          const statusColor = status === "correct" ? "var(--ok)" : (status === "wrong" ? "var(--err)" : "var(--muted)");
+          const statusLabel = status === "correct" ? "+4 CORRECT" : (status === "wrong" ? "−1 INCORRECT" : "0 SKIPPED");
+          return `
+            <article class="review-card">
+              <div class="review-head">
+                <div class="q-tags">
+                  <span class="tag">Q.${pad2(i + 1)}</span>
+                  <span class="tag">${esc(q.chapter)}</span>
+                  ${q.pyq ? `<span class="tag tag-pyq">${esc(q.pyq)}</span>` : ""}
+                  <span class="mono-meta" style="color:${statusColor};">${statusLabel}</span>
+                </div>
+                <button class="btn-ghost ${state.bookmarks.has(q.id) ? "active-bm" : ""}" data-rbm="${esc(q.id)}">
+                  ${state.bookmarks.has(q.id) ? "Bookmarked" : "Bookmark"}
+                </button>
+              </div>
+              <div class="q-stem" style="font-size:15px;margin-bottom:12px;">${esc(q.stem)}</div>
+              ${q.format === "statement" && q.statements ? `<div class="q-block">${q.statements.map((st, idx) => `<div class="q-block-row"><span class="q-block-key">0${idx + 1}</span>${esc(st)}</div>`).join("")}</div>` : ""}
+              ${q.format === "ar" ? `<div class="q-block"><div class="q-block-row"><span class="q-block-key">Assertion (A)</span>${esc(q.assertion)}</div><div class="q-block-row"><span class="q-block-key">Reason (R)</span>${esc(q.reason)}</div></div>` : ""}
+              <div class="review-opts">
+                ${q.options.map((opt, idx) => {
+                  const cls = idx === q.answer ? "is-correct" : (idx === ans ? "is-wrong" : "");
+                  return `<div class="review-opt ${cls}"><strong>${keys[idx]}.</strong> ${esc(opt)}</div>`;
+                }).join("")}
+              </div>
+              ${q.explanation ? `
+                <div class="explanation-box" style="margin-top:14px;">
+                  <div class="explanation-title">NCERT Explanation</div>
+                  <div class="explanation-text">${esc(q.explanation)}</div>
+                </div>
+              ` : ""}
+            </article>
+          `;
+        }).join("");
+
+        $("review-list").querySelectorAll("[data-rbm]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.rbm;
+            if (state.bookmarks.has(id)) state.bookmarks.delete(id);
+            else state.bookmarks.add(id);
+            saveUserSets();
+            renderReviewList();
+          });
+        });
+      }
+
+      $("back-config-btn").addEventListener("click", () => {
+        state.session = null;
+        renderConfigure();
+        showView("configure");
+      });
+
+      // =========================================================================
+      // MODAL
+      // =========================================================================
+      function openModal(title, message, stats, onConfirm) {
+        $("modal-title").textContent = title;
+        let html = `<p>${esc(message)}</p>`;
+        if (Array.isArray(stats)) {
+          html += `<div class="modal-stats">${stats.map((st) => `
+            <div class="modal-stat"><strong>${st.val}</strong><span>${esc(st.label)}</span></div>
+          `).join("")}</div>`;
+        }
+        $("modal-body").innerHTML = html;
+        state.modalConfirmFn = onConfirm;
+        $("modal").classList.remove("hidden");
+      }
+
+      function closeModal() {
+        $("modal").classList.add("hidden");
+        state.modalConfirmFn = null;
+      }
+
+      $("modal-cancel").addEventListener("click", closeModal);
+      $("modal-confirm").addEventListener("click", () => {
+        const fn = state.modalConfirmFn;
+        closeModal();
+        if (fn) fn();
+      });
+
+      // Boot
+      initTheme();
+      initCursor();
+      bootData();
+    })();
+  </script>
+</body>
+</html>
