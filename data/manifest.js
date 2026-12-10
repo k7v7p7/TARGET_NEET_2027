@@ -3,6 +3,8 @@ window.NEET_MANIFEST = {
     "data/bio-01.js",
     "data/bio-02.js",
     "data/bio-03.js",
+    "data/bio-04.js",
+    "data/bio-05.js",
     "data/phy-01.js",
     "data/phy-02.js",
     "data/phy-03.js",
